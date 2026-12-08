@@ -50,9 +50,13 @@ object PlantDiagnosisEngine {
         var sumYellow = 0
         var sumNecrotic = 0
         var sumTotal = 0
+        var analyzedFrameCount = 0
+        var preview: Bitmap? = null
 
         for (frame in frames) {
-            val m = analyzeBitmapPixels(frame)
+            val m = analyzeBitmapPixels(frame) ?: continue
+            analyzedFrameCount++
+            if (preview == null) preview = frame
             sumHealthy += m.healthyGreen
             sumPowdery += m.powderyWhite
             sumYellow += m.yellowRust
@@ -60,7 +64,14 @@ object PlantDiagnosisEngine {
             sumTotal += m.totalPlantSamples
         }
 
-        val denom = sumTotal.coerceAtLeast(1)
+        if (analyzedFrameCount == 0 || sumTotal == 0) {
+            frames.forEach { if (!it.isRecycled) it.recycle() }
+            throw IllegalArgumentException(
+                "Görüntüde analiz edilebilir bitki dokusu bulunamadı. Yaprağı net, yakın ve sade bir arka planla yeniden çekin."
+            )
+        }
+
+        val denom = sumTotal
         val healthyPct = ((sumHealthy * 100.0) / denom).roundToInt().coerceIn(0, 100)
         val powderyPct = ((sumPowdery * 100.0) / denom).roundToInt().coerceIn(0, 100)
         val yellowPct = ((sumYellow * 100.0) / denom).roundToInt().coerceIn(0, 100)
@@ -116,15 +127,14 @@ object PlantDiagnosisEngine {
             CropCatalog.crops.firstOrNull { it.id == id }?.let { "${it.emoji} ${it.name}" }
         } ?: "Genel Bitki (Otomatik)"
 
-        val preview = frames.firstOrNull()
-        // Recycle extra extracted frames while keeping preview alive
-        for (i in 1 until frames.size) {
-            frames[i].recycle()
+        // Keep the first usable frame for the result preview and release every other frame.
+        frames.forEach { frame ->
+            if (frame !== preview && !frame.isRecycled) frame.recycle()
         }
 
         return PlantDiagnosisResult(
             isVideo = isVideo,
-            framesAnalyzed = frames.size,
+            framesAnalyzed = analyzedFrameCount,
             previewBitmap = preview,
             selectedCropName = cropLabel,
             healthyGreenPct = healthyPct,
@@ -221,7 +231,7 @@ object PlantDiagnosisEngine {
         return scaled
     }
 
-    private fun analyzeBitmapPixels(bitmap: Bitmap): FrameMetrics {
+    private fun analyzeBitmapPixels(bitmap: Bitmap): FrameMetrics? {
         val w = bitmap.width
         val h = bitmap.height
         val pixels = IntArray(w * h)
@@ -283,16 +293,9 @@ object PlantDiagnosisEngine {
             }
         }
 
-        // Fallback if very pale/washed image had few categorized samples
-        if (totalSamples < 30) {
-            return FrameMetrics(
-                healthyGreen = 100,
-                powderyWhite = 0,
-                yellowRust = 0,
-                necroticSpot = 0,
-                totalPlantSamples = 100
-            )
-        }
+        // Do not label blank, overexposed, or non-plant images as healthy.
+        // Null marks a frame with too few classifiable plant-like pixels.
+        if (totalSamples < 30) return null
 
         return FrameMetrics(
             healthyGreen = healthy,
