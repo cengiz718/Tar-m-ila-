@@ -894,7 +894,7 @@ fun PlantDiagnosisDialog(
                         .padding(horizontal = 16.dp, vertical = 14.dp)
                 ) {
                     Text(
-                        text = "📸 Foto / Video ile Bitki Hastalık & İlaçlama Teşhisi",
+                        text = "📸 Foto / Video ile Bitki Belirti Ön Taraması",
                         color = Color.White,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
@@ -908,6 +908,17 @@ fun PlantDiagnosisDialog(
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    Text(
+                        text = "ÖNEMLİ: Bu özellik yaprak görüntüsündeki renk ve doku örüntülerine dayalı ön taramadır; doğrulanmış yapay zekâ laboratuvar teşhisi değildir. Işık, arka plan ve bitki çeşidi sonucu etkileyebilir. İlaç kullanmadan önce hastalığı doğrulayın ve güncel BKÜ ruhsatı ile ürün etiketini kontrol edin.",
+                        color = AppColors.WarnText,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(AppColors.WarnBg)
+                            .padding(10.dp)
+                    )
                     Text(
                         text = "1. Önce bitki türünü seçin (isteğe bağlı, doğruluğu artırır):",
                         color = AppColors.Primary,
@@ -1027,7 +1038,7 @@ fun PlantDiagnosisDialog(
                                     .height(24.dp)
                             )
                             Text(
-                                text = "Görüntü/video kareleri yaprak lekesi, küf ve pas belirtileri açısından analiz ediliyor...",
+                                text = "Görüntü/video kareleri renk ve doku belirtileri açısından taranıyor...",
                                 color = AppColors.Primary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium
@@ -1100,7 +1111,7 @@ fun PlantDiagnosisDialog(
                                 val diagSpeechText = buildString {
                                     append("${result.selectedCropName} teşhis sonucu. ")
                                     append("Olası hastalık: ${result.primaryMatch.diseaseName}. ")
-                                    append("Eşleşme yüzde ${result.confidencePct}, şiddet ${result.severityLabel}. ")
+                                    append("Görsel benzerlik puanı yüzde ${result.confidencePct}; bu puan yapay zeka model güveni değildir. Şiddet ${result.severityLabel}. ")
                                     append("Belirtiler: ${result.primaryMatch.visualSigns}. ")
                                     append("Yapılacak ilaçlama önerisi: ${result.primaryMatch.sprayRecommendation}. ")
                                     append("Önerilen etken maddeler: ${result.primaryMatch.activeIngredients}. ")
@@ -1121,7 +1132,7 @@ fun PlantDiagnosisDialog(
                                 )
                             }
                             Text(
-                                text = "Etmen: ${result.primaryMatch.agentType} • Eşleşme: %${result.confidencePct} • Şiddet: ${result.severityLabel}",
+                                text = "Etmen adayı: ${result.primaryMatch.agentType} • Görsel benzerlik puanı: %${result.confidencePct} • Şiddet: ${result.severityLabel}",
                                 color = AppColors.TextPrimary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium
