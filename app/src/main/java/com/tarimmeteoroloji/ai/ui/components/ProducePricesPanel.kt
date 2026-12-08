@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -99,9 +101,12 @@ fun ProducePricesPanel() {
     val filtered = remember(state, normalized, vegetables) {
         state?.rows.orEmpty().filter { row ->
             val isVegetable = row.name.contains(
-                Regex("DOMATES|BİBER|BIBER|PATATES|PATLICAN|SALATALIK|SOĞAN|SOGAN|LAHANA|KABAK|HAVUÇ|HAVUC|FASULYE|ISPANAK|MARUL|BROKOLI|BAMYA|BEZELYE|PIRASA|SARIMSAK|MAYDANOZ|ROKA|TURP|KARNABAHAR", RegexOption.IGNORE_CASE)
+                Regex("DOMATES|BİBER|BIBER|PATATES|PATLICAN|SALATALIK|SOĞAN|SOGAN|LAHANA|KABAK|HAVUÇ|HAVUC|FASULYE|ISPANAK|MARUL|BROKOLI|BAMYA|BEZELYE|PIRASA|SARIMSAK|MAYDANOZ|ROKA|TURP|KARNABAHAR|PAZI|PANCAR|KEREVIZ|ENGINAR|MANTAR|DEREOTU|TERE|SEMIZOTU|REYHAN|NANE|KUZU KULAĞI", RegexOption.IGNORE_CASE)
             )
-            (if (vegetables) isVegetable else !isVegetable) &&
+            val isFruit = row.name.contains(
+                Regex("ELMA|ARMUT|AYVA|DUT|KAYISI|KIRAZ|ERIK|ÜZÜM|UZUM|NAR|PORTAKAL|MANDALINA|LIMON|MUZ|ÇILEK|KARPUZ|KAVUN|ŞEFTALI|SEFTALI|NEKTARIN|INCIR|HURMA|KIVI|AVAKADO|AVOKADO|ANANAS|MANGO|BÖĞÜRTLEN|BOGURTLEN|KIZILCIK|YENI DÜNYA|ÇAĞLA", RegexOption.IGNORE_CASE)
+            )
+            (if (vegetables) isVegetable else isFruit) &&
                 (normalized.isEmpty() || row.name.lowercase(Locale("tr", "TR")).contains(normalized))
         }.take(100)
     }
@@ -138,7 +143,7 @@ fun ProducePricesPanel() {
             }
         }
 
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             districts.forEach { area ->
                 val selected = selectedArea == area
                 Text(area, color = if (selected) Color.White else AppColors.TextPrimary,
