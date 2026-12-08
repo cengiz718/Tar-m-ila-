@@ -95,6 +95,7 @@ import com.tarimmeteoroloji.ai.ui.components.CityPickerDialog
 import com.tarimmeteoroloji.ai.ui.components.CropDetailDialog
 import com.tarimmeteoroloji.ai.ui.components.CropHeroIllustration
 import com.tarimmeteoroloji.ai.ui.components.EntertainmentTab
+import com.tarimmeteoroloji.ai.ui.components.FarmerToolsTab
 import com.tarimmeteoroloji.ai.ui.components.FuelCityPickerDialog
 import com.tarimmeteoroloji.ai.ui.components.GeocodeSearchDialog
 import com.tarimmeteoroloji.ai.ui.components.MarketNewsTab
@@ -123,6 +124,7 @@ private enum class AppTab(val emoji: String, val label: String) {
     MARKETS("📈", "Piyasa"),
     CROPS("🌱", "Ürünler"),
     FUN("🎉", "Eğlence"),
+    FARMER("🚜", "Çiftçi"),
     SETTINGS("⚙️", "Ayarlar")
 }
 
@@ -1426,6 +1428,10 @@ fun TarimMeteorolojiApp() {
 
                     AppTab.FUN -> {
                         EntertainmentTab()
+                    }
+
+                    AppTab.FARMER -> {
+                        FarmerToolsTab(locationName = locationName, weatherSnapshot = weatherSnapshot)
                     }
 
                     AppTab.SETTINGS -> {
