@@ -281,6 +281,9 @@ fun MarketNewsTab(
             }
         }
 
+        // Separate live produce feed; independent from commodity exchange quotes.
+        ProducePricesPanel()
+
         if (snapshot != null) {
             val showAll = selectedCategory == MarketCategory.ALL
 
